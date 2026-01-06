@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Panel • Complaint System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-teal">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Complaint System - Admin</a>
+            <div class="ms-auto d-flex gap-2">
+                <a class="btn btn-outline-light" href="index.html">Back to Home</a>
+                <a class="btn btn-danger" href="#" id="logoutBtn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">Admin Panel</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Complaints</h5>
+                                <h3 id="totalComplaints">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Pending</h5>
+                                <h3 id="pendingComplaints">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">In Progress</h5>
+                                <h3 id="inProgressComplaints">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Resolved</h5>
+                                <h3 id="resolvedComplaints">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complaints Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">All Complaints</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User</th>
+                                        <th>Description</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTable">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Status Update Modal -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Complaint Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="statusForm">
+                        <input type="hidden" id="complaintId">
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusSelect" required>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes (Optional)</label>
+                            <textarea class="form-control" id="statusNotes" rows="3" placeholder="Add any notes about this complaint..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="updateStatusBtn">Update Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        let complaints = [];
+
+        // Load all complaints
+        async function loadComplaints() {
+            try {
+                const token = localStorage.getItem('complaint_system_token');
+                console.log('Loading complaints with token:', token ? 'Present' : 'Missing');
+                
+                const response = await fetch('/api/admin/complaints', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (result.ok) {
+                    complaints = result.complaints;
+                    console.log('Loaded complaints:', complaints.length);
+                    updateStatistics();
+                    updateComplaintsTable();
+                } else {
+                    console.error('Failed to load complaints:', result.message);
+                    alert('Failed to load complaints: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading complaints:', error);
+                alert('Error loading complaints: ' + error.message);
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const total = complaints.length;
+            const pending = complaints.filter(c => c.status === 'Pending').length;
+            const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+            const resolved = complaints.filter(c => c.status === 'Resolved').length;
+
+            document.getElementById('totalComplaints').textContent = total;
+            document.getElementById('pendingComplaints').textContent = pending;
+            document.getElementById('inProgressComplaints').textContent = inProgress;
+            document.getElementById('resolvedComplaints').textContent = resolved;
+        }
+
+        // Update complaints table
+        function updateComplaintsTable() {
+            const tbody = document.getElementById('complaintsTable');
+            
+            if (complaints.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No complaints found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(complaint => {
+                const statusClass = complaint.status === 'Resolved' ? 'success' : 
+                                   complaint.status === 'In Progress' ? 'warning' : 
+                                   complaint.status === 'Closed' ? 'secondary' : 'primary';
+                
+                return `
+                    <tr>
+                        <td>#${complaint.id}</td>
+                        <td>${complaint.name}<br><small class="text-muted">${complaint.email}</small></td>
+                        <td>${complaint.description.length > 100 ? complaint.description.substring(0, 100) + '...' : complaint.description}</td>
+                        <td>${complaint.department_name || 'Not Assigned'}</td>
+                        <td><span class="badge bg-${statusClass}">${complaint.status}</span></td>
+                        <td>${new Date(complaint.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="openStatusModal('${complaint.id}')">
+                                Update Status
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Open status update modal
+        function openStatusModal(complaintId) {
+            const complaint = complaints.find(c => c.id === complaintId);
+            if (!complaint) return;
+
+            document.getElementById('complaintId').value = complaintId;
+            document.getElementById('statusSelect').value = complaint.status;
+            document.getElementById('statusNotes').value = complaint.notes || '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('statusModal'));
+            modal.show();
+        }
+
+        // Update complaint status
+        async function updateComplaintStatus() {
+            const complaintId = document.getElementById('complaintId').value;
+            const status = document.getElementById('statusSelect').value;
+            const notes = document.getElementById('statusNotes').value;
+
+            console.log('Updating complaint status:', { complaintId, status, notes });
+
+            try {
+                const token = localStorage.getItem('complaint_system_token');
+                console.log('Token for status update:', token ? 'Present' : 'Missing');
+                
+                const response = await fetch(`/api/admin/complaints/${complaintId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status, notes })
+                });
+
+                console.log('Status update response status:', response.status);
+                const result = await response.json();
+                console.log('Status update response:', result);
+                
+                if (result.ok) {
+                    // Update local data
+                    const complaint = complaints.find(c => c.id === complaintId);
+                    if (complaint) {
+                        complaint.status = status;
+                        complaint.notes = notes;
+                        console.log('Updated local complaint:', complaint);
+                    }
+                    
+                    updateStatistics();
+                    updateComplaintsTable();
+                    
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('statusModal'));
+                    modal.hide();
+                    
+                    alert('Status updated successfully!');
+                } else {
+                    console.error('Status update failed:', result.message);
+                    alert('Failed to update status: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                alert('Failed to update status. Please try again.');
+            }
+        }
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check if user is admin
+            if (user.role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Load complaints
+            loadComplaints();
+
+            // Setup event listeners
+            document.getElementById('updateStatusBtn').addEventListener('click', updateComplaintStatus);
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>
+
+

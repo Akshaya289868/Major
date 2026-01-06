@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Role-Based Authentication Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+        }
+        .success { color: #198754; }
+        .error { color: #dc3545; }
+        .info { color: #0dcaf0; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <h1 class="mb-4">Role-Based Authentication System Test</h1>
+        
+        <div class="test-section">
+            <h3>Test Instructions</h3>
+            <ol>
+                <li>Start the backend server: <code>cd backend && npm start</code></li>
+                <li>Register a user account with "User" role</li>
+                <li>Register an admin account with "Admin" role</li>
+                <li>Test login with different roles</li>
+                <li>Verify role-based access control</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Cases</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>User Role Tests:</h5>
+                    <ul>
+                        <li>✅ Can register as "User"</li>
+                        <li>✅ Can login as "User"</li>
+                        <li>✅ Redirected to index.html after login</li>
+                        <li>✅ Can submit complaints</li>
+                        <li>✅ Can view own complaints</li>
+                        <li>❌ Cannot access admin panel</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Admin Role Tests:</h5>
+                    <ul>
+                        <li>✅ Can register as "Admin"</li>
+                        <li>✅ Can login as "Admin"</li>
+                        <li>✅ Redirected to admin.html after login</li>
+                        <li>✅ Can view all complaints</li>
+                        <li>✅ Can update complaint status</li>
+                        <li>✅ Can access admin panel</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Security Tests:</h3>
+            <ul>
+                <li>✅ Cannot login with wrong role</li>
+                <li>✅ Admin routes protected with middleware</li>
+                <li>✅ Frontend redirects non-admin users</li>
+                <li>✅ JWT tokens include role information</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Quick Test Links:</h3>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="register.html" class="btn btn-primary">Register New User</a>
+                <a href="login.html" class="btn btn-success">Login</a>
+                <a href="index.html" class="btn btn-info">Home</a>
+                <a href="admin.html" class="btn btn-warning">Admin Panel</a>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Current User Status:</h3>
+            <div id="userStatus">
+                <p class="text-muted">No user logged in</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        function updateUserStatus() {
+            const user = getCurrentUser();
+            const statusDiv = document.getElementById('userStatus');
+            
+            if (user) {
+                const roleBadge = user.role === 'admin' ? 
+                    '<span class="badge bg-danger">Admin</span>' : 
+                    '<span class="badge bg-primary">User</span>';
+                
+                statusDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>Logged in as:</strong> ${user.name} ${roleBadge}<br>
+                        <strong>Username:</strong> ${user.username}<br>
+                        <strong>Email:</strong> ${user.email}
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = '<p class="text-muted">No user logged in</p>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUserStatus();
+        });
+    </script>
+</body>
+</html>

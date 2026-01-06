@@ -1,0 +1,6 @@
+/* Minimal extras on top of Bootstrap */
+.bg-teal { background-color: #17a2b8; }
+.navbar .btn { font-weight: 500; }
+main { min-height: calc(100vh - 56px); }
+
+

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Status Update Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+        }
+        .success { color: #198754; }
+        .error { color: #dc3545; }
+        .info { color: #0dcaf0; }
+        .step { margin-bottom: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 0.25rem; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <h1 class="mb-4">Status Update Test</h1>
+        
+        <div class="test-section">
+            <h3>✅ Status Update Issues Fixed:</h3>
+            <ul>
+                <li><strong>ID Format:</strong> Fixed complaint ID passing as string instead of number</li>
+                <li><strong>String Comparison:</strong> Fixed comparison to use strict equality (===)</li>
+                <li><strong>Debugging:</strong> Added comprehensive logging for troubleshooting</li>
+                <li><strong>Backend Logging:</strong> Added server-side logging for status updates</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>How to Test Status Updates:</h3>
+            
+            <div class="step">
+                <h5>Step 1: Create Test Data</h5>
+                <ol>
+                    <li>Register a regular user account</li>
+                    <li>Login as regular user</li>
+                    <li>Submit 2-3 test complaints with different descriptions</li>
+                    <li>Logout</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <h5>Step 2: Test Admin Status Updates</h5>
+                <ol>
+                    <li>Register an admin account</li>
+                    <li>Login as admin (should redirect to admin panel)</li>
+                    <li>Verify you can see all complaints from regular users</li>
+                    <li>Click "Update Status" on a complaint</li>
+                    <li>Change status to "In Progress" and add notes</li>
+                    <li>Click "Update Status" button</li>
+                    <li>Verify status changes in the admin table</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <h5>Step 3: Verify User View</h5>
+                <ol>
+                    <li>Logout from admin</li>
+                    <li>Login as the regular user</li>
+                    <li>Go to "My Complaints"</li>
+                    <li>Verify the status change is reflected</li>
+                    <li>Check that the status badge shows the updated status</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <h5>Step 4: Test All Status Types</h5>
+                <ol>
+                    <li>Login as admin again</li>
+                    <li>Update different complaints to different statuses:
+                        <ul>
+                            <li>Pending (default)</li>
+                            <li>In Progress</li>
+                            <li>Resolved</li>
+                            <li>Closed</li>
+                        </ul>
+                    </li>
+                    <li>Verify each status change is reflected in both admin and user views</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Expected Behavior:</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Admin Panel:</h5>
+                    <ul>
+                        <li>✅ Can see all complaints from all users</li>
+                        <li>✅ Can click "Update Status" button</li>
+                        <li>✅ Modal opens with current status selected</li>
+                        <li>✅ Can change status and add notes</li>
+                        <li>✅ Status updates immediately in table</li>
+                        <li>✅ Statistics update correctly</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>User View:</h5>
+                    <ul>
+                        <li>✅ Can see only their own complaints</li>
+                        <li>✅ Status badges show correct colors</li>
+                        <li>✅ Status updates are reflected immediately</li>
+                        <li>✅ Can see department assignment</li>
+                        <li>✅ Can see submission date</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Status Badge Colors:</h3>
+            <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-primary">Pending</span>
+                <span class="badge bg-warning">In Progress</span>
+                <span class="badge bg-success">Resolved</span>
+                <span class="badge bg-secondary">Closed</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Debug Information:</h3>
+            <p>If status updates are not working, check:</p>
+            <ul>
+                <li><strong>Browser Console:</strong> Look for error messages or API response issues</li>
+                <li><strong>Server Console:</strong> Check for backend error messages</li>
+                <li><strong>Network Tab:</strong> Verify API calls are successful</li>
+                <li><strong>Database:</strong> Check if complaints are actually being updated</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Quick Test Links:</h3>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="register.html" class="btn btn-primary">Register User</a>
+                <a href="register.html" class="btn btn-warning">Register Admin</a>
+                <a href="login.html" class="btn btn-success">Login</a>
+                <a href="complaint.html" class="btn btn-info">Submit Complaint</a>
+                <a href="my-complaints.html" class="btn btn-secondary">My Complaints</a>
+                <a href="admin.html" class="btn btn-danger">Admin Panel</a>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Current User Status:</h3>
+            <div id="userStatus">
+                <p class="text-muted">No user logged in</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        function updateUserStatus() {
+            const user = getCurrentUser();
+            const statusDiv = document.getElementById('userStatus');
+            
+            if (user) {
+                const roleBadge = user.role === 'admin' ? 
+                    '<span class="badge bg-danger">Admin</span>' : 
+                    '<span class="badge bg-primary">User</span>';
+                
+                statusDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>Logged in as:</strong> ${user.name} ${roleBadge}<br>
+                        <strong>Username:</strong> ${user.username}<br>
+                        <strong>Email:</strong> ${user.email}<br>
+                        <strong>Role:</strong> ${user.role}
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = '<p class="text-muted">No user logged in</p>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUserStatus();
+        });
+    </script>
+</body>
+</html>
